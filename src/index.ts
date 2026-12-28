@@ -26,3 +26,16 @@ export {
 export * as mirage from "./mirage/index.js";
 export { Mirage } from "./mirage/index.js";
 export * as adapters from "./adapters/index.js";
+export {
+  HoneytokenMinter,
+  HoneytokenTripwire,
+  type Honeytoken,
+  type HoneytokenHit,
+  type HoneytokenMinterOptions,
+} from "./honeytokens.js";
+export {
+  BehaviorTracker,
+  type BehaviorScore,
+  type BehaviorTrackerOptions,
+  type RequestEvent,
+} from "./behavior.js";

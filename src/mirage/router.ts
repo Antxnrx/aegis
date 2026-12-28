@@ -1,5 +1,6 @@
 import { Scanner } from "../scanner.js";
 import type { Finding } from "../types.js";
+import type { HoneytokenMinter } from "../honeytokens.js";
 import type {
   AttackerFingerprint,
   IntelReport,
@@ -27,6 +28,9 @@ export interface MirageOptions {
   tarpit?: TarpitOptions | Tarpit;
   /** Minimum scanner score at which the Mirage takes over. */
   shadowThreshold?: number;
+  /** Optional honeytoken minter — injects signed tokens into some decoys
+   *  so if an attacker ever presents one, HoneytokenTripwire will fire. */
+  honeytokens?: HoneytokenMinter;
   /** Called every time a session is updated. Use for logging / SIEM. */
   onIntel?: (report: IntelReport) => void;
 }
@@ -47,6 +51,7 @@ export class Mirage {
   readonly tarpit: Tarpit;
   readonly intel = new Intel();
   readonly shadowThreshold: number;
+  readonly honeytokens?: HoneytokenMinter;
   private readonly onIntel?: (report: IntelReport) => void;
 
   constructor(opts: MirageOptions = {}) {
@@ -56,6 +61,7 @@ export class Mirage {
       ? opts.tarpit
       : new Tarpit(opts.tarpit);
     this.shadowThreshold = opts.shadowThreshold ?? 50;
+    this.honeytokens = opts.honeytokens;
     this.onIntel = opts.onIntel;
   }
 
@@ -150,7 +156,11 @@ export class Mirage {
     if (filePathMatch) {
       const file = world.get(`file:${filePathMatch[1]}`, rng =>
         fakeFile(rng, filePathMatch[1]!));
-      const res = buildResponse(file.content, file.contentType, 200, delayMs, world, session, "file");
+      // If this decoy file would carry credentials AND we have a honeytoken
+      // minter, swap in signed tokens so the attacker takes bait we can
+      // recognize anywhere it reappears.
+      const content = this.injectHoneytokens(file.content, session.id);
+      const res = buildResponse(content, file.contentType, 200, delayMs, world, session, "file");
       action.responseSummary = `file ${filePathMatch[1]}`;
       this.intel.record(session, action);
       return res;
@@ -229,6 +239,25 @@ export class Mirage {
     }
 
     return res;
+  }
+
+  /**
+   * Replace env-style credential assignments in a decoy with signed
+   * honeytokens. The attacker still sees valid-shape AWS/GitHub-ish keys,
+   * but each one is cryptographically attributable to this session.
+   */
+  private injectHoneytokens(content: string, sessionId: string): string {
+    if (!this.honeytokens) return content;
+    return content.replace(
+      /^([A-Z_]+_(?:KEY|SECRET|TOKEN|PASSWORD))=(.+)$/gm,
+      (_match, name) => {
+        const token = this.honeytokens!.mintOpaque(
+          "env." + String(name).toLowerCase(),
+          sessionId.slice(0, 8),
+        );
+        return `${name}=${token.value}`;
+      },
+    );
   }
 }
 

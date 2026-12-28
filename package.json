@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "aegis": "./dist/cli/index.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -13,6 +16,18 @@
     "./detectors": {
       "types": "./dist/detectors/index.d.ts",
       "import": "./dist/detectors/index.js"
+    },
+    "./adapters/express": {
+      "types": "./dist/adapters/express.d.ts",
+      "import": "./dist/adapters/express.js"
+    },
+    "./adapters/fastify": {
+      "types": "./dist/adapters/fastify.d.ts",
+      "import": "./dist/adapters/fastify.js"
+    },
+    "./adapters/node-http": {
+      "types": "./dist/adapters/node-http.d.ts",
+      "import": "./dist/adapters/node-http.js"
     }
   },
   "files": ["dist", "README.md", "LICENSE"],
