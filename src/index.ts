@@ -39,3 +39,15 @@ export {
   type BehaviorTrackerOptions,
   type RequestEvent,
 } from "./behavior.js";
+export {
+  LoopGuard,
+  type LoopGuardOptions,
+  type LoopDecision,
+} from "./loop-guard.js";
+export {
+  validate,
+  extractJson,
+  type Schema,
+  type ValidationError,
+  type ValidationResult,
+} from "./output-validator.js";

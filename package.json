@@ -6,7 +6,8 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "aegis": "./dist/cli/index.js"
+    "aegis": "./dist/cli/index.js",
+    "aegis-honeypot": "./dist/honeypot.js"
   },
   "exports": {
     ".": {
