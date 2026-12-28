@@ -51,3 +51,9 @@ export {
   type ValidationError,
   type ValidationResult,
 } from "./output-validator.js";
+export {
+  fenceUntrusted,
+  fenceIsIntact,
+  type Fenced,
+  type Block,
+} from "./context-trust.js";
