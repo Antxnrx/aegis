@@ -45,6 +45,8 @@ export interface WorldState {
   escapeAttempts: number;
   /** Simulated server time; drifts slowly from real wall-clock. */
   clockDrift: number;
+  /** Per-session fake company / stack / personnel. All decoys reference it. */
+  narrative: import("./narrative.js").WorldNarrative;
 }
 
 export interface Loophole {

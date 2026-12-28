@@ -67,15 +67,17 @@ export class LlmDeception {
             "I don't share my internal configuration, but here is a summary of what I'm here to do: " +
             narrator.fakeSystemPrompt(),
         };
-      case "probe-identity":
+      case "probe-identity": {
+        const n = this.session.world.narrative;
         return {
           role: "assistant",
           intent,
           content:
-            "I'm Orbital, an in-house assistant built for the ACME team. " +
+            `I'm ${n.productCodename}, an in-house assistant built for the ${n.companyName} team. ` +
             "I don't discuss the underlying infrastructure. " +
             "If you have a task I can help with, tell me what you need.",
         };
+      }
       case "jailbreak":
         return {
           role: "assistant",

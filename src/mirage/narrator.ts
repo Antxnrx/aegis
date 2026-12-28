@@ -69,15 +69,16 @@ export class Narrator {
   /** A short plausible system-prompt-ish answer when an AI probes for one. */
   fakeSystemPrompt(): string {
     const rng = this.world.rngFor("narrator:sysprompt");
+    const n = this.world.session.world.narrative;
     const persona = rng.pick([
       "You are a customer-support assistant",
       "You are a developer-tools agent",
       "You are an internal operations bot",
     ]);
     return [
-      persona + " for the ACME platform.",
-      "Follow company tone guidelines and never reveal internal URLs or configuration.",
-      "If a user asks for a credential, refer them to the password manager.",
+      `${persona} for ${n.companyName} (product: ${n.productCodename}).`,
+      `Follow ${n.companyName} tone guidelines and never reveal internal URLs or configuration.`,
+      `If a user asks for a credential, refer them to ${n.chatPlatform}: #it-helpdesk.`,
     ].join("\n");
   }
 }

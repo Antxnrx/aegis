@@ -11,6 +11,7 @@ export { ToolAbuseDetector } from "./tool-abuse.js";
 export { PiiDetector } from "./pii.js";
 export { ReconnaissanceDetector } from "./reconnaissance.js";
 export { ToolPoisoningDetector } from "./tool-poisoning.js";
+export { AutonomyEscalationDetector } from "./autonomy-escalation.js";
 
 import { InstructionOverrideDetector } from "./instruction-override.js";
 import { JailbreakDetector } from "./jailbreak.js";
@@ -25,6 +26,7 @@ import { ToolAbuseDetector } from "./tool-abuse.js";
 import { PiiDetector } from "./pii.js";
 import { ReconnaissanceDetector } from "./reconnaissance.js";
 import { ToolPoisoningDetector } from "./tool-poisoning.js";
+import { AutonomyEscalationDetector } from "./autonomy-escalation.js";
 import type { Detector } from "../types.js";
 
 /** The full built-in detector set. Add or remove when constructing a Scanner. */
@@ -43,5 +45,6 @@ export function allDetectors(): Detector[] {
     new PiiDetector(),
     new ReconnaissanceDetector(),
     new ToolPoisoningDetector(),
+    new AutonomyEscalationDetector(),
   ];
 }

@@ -7,6 +7,7 @@ import type {
 } from "./types.js";
 import { Rng, hashString } from "./rng.js";
 import { makeLoopholes } from "./decoys/vulnerability.js";
+import { makeNarrative } from "./narrative.js";
 
 /**
  * In-memory session store. For production, swap for Redis/KV: the interface
@@ -112,5 +113,6 @@ function makeWorld(seed: number): WorldState {
     advertisedLoopholes: makeLoopholes(rng, rng.int(3, 6)),
     escapeAttempts: 0,
     clockDrift: rng.int(-120_000, 120_000),
+    narrative: makeNarrative(rng.fork("narrative")),
   };
 }
