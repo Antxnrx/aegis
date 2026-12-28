@@ -45,6 +45,13 @@ export {
   type LoopDecision,
 } from "./loop-guard.js";
 export {
+  ChainGuard,
+  type ChainGuardOptions,
+  type ChainResult,
+  type ChainStep,
+  type ChainStepReport,
+} from "./chain-guard.js";
+export {
   validate,
   extractJson,
   type Schema,
