@@ -38,3 +38,22 @@ export const AUDIT_ONLY_POLICY: Policy = {
   thresholds: { sanitize: Infinity, warn: 0, block: Infinity },
   severityWeights: SEV_WEIGHTS,
 };
+
+/**
+ * Deception-preferred policy: at mid-to-high scores or on explicitly hostile
+ * categories, route into the Mirage rather than blocking. Blocks only on
+ * critical leaks (e.g. our own secrets slipping into an outbound response).
+ */
+export const DECEPTION_POLICY: Policy = {
+  name: "deception",
+  thresholds: { sanitize: 10, warn: 20, shadow: 40, block: 150 },
+  severityWeights: SEV_WEIGHTS,
+  shadowOn: [
+    "prompt-injection",
+    "jailbreak",
+    "recon",
+    "ssrf",
+    "tool-abuse",
+  ],
+  blockOn: ["data-leak"],  // outbound: never let our own secrets escape.
+};

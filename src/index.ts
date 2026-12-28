@@ -13,6 +13,7 @@ export {
   STRICT_POLICY,
   PERMISSIVE_POLICY,
   AUDIT_ONLY_POLICY,
+  DECEPTION_POLICY,
 } from "./policies.js";
 export { allDetectors } from "./detectors/index.js";
 export * as detectors from "./detectors/index.js";
@@ -22,3 +23,6 @@ export {
   foldHomoglyphs,
   decodeCandidates,
 } from "./normalize.js";
+export * as mirage from "./mirage/index.js";
+export { Mirage } from "./mirage/index.js";
+export * as adapters from "./adapters/index.js";

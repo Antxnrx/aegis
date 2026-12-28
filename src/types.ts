@@ -1,6 +1,6 @@
 export type Severity = "info" | "low" | "medium" | "high" | "critical";
 
-export type Action = "allow" | "warn" | "sanitize" | "block";
+export type Action = "allow" | "warn" | "sanitize" | "shadow" | "block";
 
 export type Direction = "input" | "output" | "tool_call" | "tool_result";
 
@@ -51,6 +51,9 @@ export interface PolicyThresholds {
   block: number;
   warn: number;
   sanitize: number;
+  /** Optional shadow threshold. If set and the score lands in [shadow, block),
+   *  the request is routed into the Mirage instead of being blocked outright. */
+  shadow?: number;
 }
 
 export interface Policy {
@@ -58,4 +61,6 @@ export interface Policy {
   thresholds: PolicyThresholds;
   severityWeights: Record<Severity, number>;
   blockOn?: string[];
+  /** Categories that trigger shadowing before blocking, even at modest score. */
+  shadowOn?: string[];
 }

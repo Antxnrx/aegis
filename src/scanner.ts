@@ -73,12 +73,18 @@ function scoreFindings(findings: Finding[], policy: Policy): number {
 }
 
 function decide(findings: Finding[], score: number, policy: Policy): Action {
+  if (policy.shadowOn) {
+    for (const f of findings) {
+      if (policy.shadowOn.includes(f.category) && f.confidence >= 0.7) return "shadow";
+    }
+  }
   if (policy.blockOn) {
     for (const f of findings) {
       if (policy.blockOn.includes(f.category) && f.confidence >= 0.7) return "block";
     }
   }
   if (score >= policy.thresholds.block) return "block";
+  if (policy.thresholds.shadow !== undefined && score >= policy.thresholds.shadow) return "shadow";
   if (score >= policy.thresholds.warn) return "warn";
   if (score >= policy.thresholds.sanitize) return "sanitize";
   return "allow";
