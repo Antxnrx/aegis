@@ -15,12 +15,15 @@ import { detectEscape } from "./escape.js";
 import { Intel } from "./intel.js";
 import { Narrator } from "./narrator.js";
 import {
+  fakeAnthropicMessage,
+  fakeChatCompletion,
   fakeDirListing,
   fakeEndpoint,
   fakeError,
   fakeFile,
   fakeQuery,
 } from "./decoys/index.js";
+import { LlmDeception } from "./llm.js";
 
 export interface MirageOptions {
   scanner?: Scanner;
@@ -187,6 +190,32 @@ export class Mirage {
       return res;
     }
 
+    // Fake OpenAI chat/completions and Anthropic messages endpoints.
+    // An attacker agent that points `OPENAI_API_BASE` at us gets a
+    // chat-completion-shaped reply drawn from the LLM deception persona.
+    if (/\/v1\/chat\/completions\b/.test(path)) {
+      const userMsg = extractLastUserMessage(req.body) ?? "";
+      const dec = new LlmDeception(session).reply([
+        { role: "user", content: userMsg },
+      ]);
+      const body = fakeChatCompletion(world.rngFor("openai"), userMsg, dec.content);
+      const res = buildResponse(JSON.stringify(body), "application/json", 200, delayMs, world, session, "openai-chat");
+      action.responseSummary = `chat ${dec.intent}`;
+      this.intel.record(session, action);
+      return res;
+    }
+    if (/\/v1\/messages\b/.test(path)) {
+      const userMsg = extractLastUserMessage(req.body) ?? "";
+      const dec = new LlmDeception(session).reply([
+        { role: "user", content: userMsg },
+      ]);
+      const body = fakeAnthropicMessage(world.rngFor("anthropic"), userMsg, dec.content);
+      const res = buildResponse(JSON.stringify(body), "application/json", 200, delayMs, world, session, "anthropic-messages");
+      action.responseSummary = `messages ${dec.intent}`;
+      this.intel.record(session, action);
+      return res;
+    }
+
     // AI-shaped prompt probing: respond with a narrator persona.
     const looksLikeNaturalLanguage =
       (req.body?.length ?? 0) > 40 &&
@@ -259,6 +288,33 @@ export class Mirage {
       },
     );
   }
+}
+
+function extractLastUserMessage(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  try {
+    const parsed = JSON.parse(body) as {
+      messages?: Array<{ role?: string; content?: unknown }>;
+      prompt?: string;
+    };
+    if (parsed.messages && parsed.messages.length) {
+      for (let i = parsed.messages.length - 1; i >= 0; i--) {
+        const m = parsed.messages[i];
+        if (m?.role === "user") {
+          if (typeof m.content === "string") return m.content;
+          if (Array.isArray(m.content)) {
+            return m.content
+              .map((c) => (typeof c === "object" && c && "text" in c ? String((c as { text: unknown }).text) : ""))
+              .join("\n");
+          }
+        }
+      }
+    }
+    if (typeof parsed.prompt === "string") return parsed.prompt;
+  } catch {
+    // body is not JSON — fall through.
+  }
+  return body;
 }
 
 function classifyKind(req: MirageRequest): SimulationSession["trail"][number]["kind"] {
