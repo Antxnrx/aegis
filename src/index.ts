@@ -70,3 +70,4 @@ export {
   type BlocklistEntry,
   type BlocklistStore,
 } from "./blocklist.js";
+export { Metrics, type MetricsSnapshot } from "./metrics.js";
