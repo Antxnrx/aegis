@@ -57,3 +57,9 @@ export {
   type Fenced,
   type Block,
 } from "./context-trust.js";
+export {
+  MemoryBlocklist,
+  FileBlocklist,
+  type BlocklistEntry,
+  type BlocklistStore,
+} from "./blocklist.js";
